@@ -1,6 +1,6 @@
 A collection of configuration "recipes" that might come in handy when building with **wmr**.
 
-### Minifying HTML
+## Minifying HTML
 
 To minify HTML we can use [rollup-plugin-html-minifier](https://www.npmjs.com/package/rollup-plugin-html-minifier):
 
@@ -20,7 +20,7 @@ export function build({ plugins }) {
 }
 ```
 
-### Importing directories of files
+## Importing directories of files
 
 The first step to import multiple files from a directory is to list that directory's contents.
 To do this in WMR, we will create a simple Rollup plugin that implements an `ls:` import prefix scheme:
@@ -78,7 +78,7 @@ import files from 'ls:./pages';
 console.log(files);  // ['home.js', 'about.js']
 ```
 
-### Filesystem-based routing / page component loading
+## Filesystem-based routing / page component loading
 
 Filesystem-based routing can be convenient. WMR doesn't provide this out-of-the-box, but it's relatively easy to implement.
 
