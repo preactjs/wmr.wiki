@@ -78,20 +78,43 @@ import files from 'ls:./pages';
 console.log(files);  // ['home.js', 'about.js']
 ```
 
-Since these files are JavaScript Modules, we can import them too:
+### Filesystem-based routing / page component loading
+
+Filesystem-based routing can be convenient. WMR doesn't provide this out-of-the-box, but it's relatively easy to implement.
+
+The first step is to set up the `ls:` import prefix plugin from our [previous recipe](#importing-directories-of-files).
+
+With the plugin set up, we can "import" the list of the modules in a `pages/` directory. From there, we can generate a URL for each module using its filename:
+
+```js
+import files from 'ls:./pages';
+
+files.map(name => {
+  // the module can be dynamically imported like this:
+  import(`./pages/${name}`).then(m => { ... });
+
+  // the URL is the module's filename without an extension:
+  const url = '/' + name.replace(/\.\w+$/, '');
+});
+
+```
+
+This gives us a list of "page" modules, each with a URL and a way to import it.
+The final step is to use the [lazy()](https://github.com/preactjs/wmr/tree/master/packages/preact-iso#lazyjs) function from `preact-iso` to generate route components for each module, which automatically import the render component modules the first time they're used:
 
 ```js
 import { hydrate, lazy, ErrorBoundary, Router } from 'preact-iso';
 import files from 'ls:./pages';
 
-// Generate JSX components for each route:
+// Generate route components for each "page" module:
 const routes = files.map(name => {
   const Route = lazy(() => import(`./pages/${name}`));
-  const url = '/' + name.replace(/\.\w+$/, ''); // remove extension
+  const url = '/' + name.replace(/\.\w+$/, '');
   return <Route path={url} />;
 });
 
-hydrate(
+// Our simple example application:
+const App = () => (
   <ErrorBoundary>
     <div id="app">
       <Router>
@@ -100,4 +123,11 @@ hydrate(
     </div>
   </ErrorBoundary>
 );
+hydrate(<App />);
+```
+
+That's it! This technique even works with prerendering and hydration - just export a [prerender function](https://github.com/preactjs/wmr/tree/master/packages/preact-iso#prerenderjs) from `preact-iso` at the bottom of the file:
+
+```js
+export const prerender = async data => (await import('preact-iso/prerender')).default(<App {...data} />);
 ```
