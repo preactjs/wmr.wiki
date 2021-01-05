@@ -1,5 +1,12 @@
 A collection of configuration "recipes" that might come in handy when building with **wmr**.
 
+**Recipes:**
+* [Minifying HTML](#minifying-html)
+* [Importing directories of files](#importing-directories-of-files)
+* [Filesystem-based routing / page component loading](#filesystem-based-routing)
+
+---
+
 ## Minifying HTML
 
 To minify HTML we can use [rollup-plugin-html-minifier](https://www.npmjs.com/package/rollup-plugin-html-minifier):
@@ -19,6 +26,8 @@ export function build({ plugins }) {
   );
 }
 ```
+
+---
 
 ## Importing directories of files
 
@@ -67,6 +76,8 @@ export default async function (config) {
 }
 ```
 
+#### Using the plugin
+
 Then enable the plugin by importing or pasting it into your `wmr.config.js`:
 
 ```js
@@ -95,7 +106,9 @@ import files from 'ls:./pages';
 console.log(files);  // ['home.js', 'about.js']
 ```
 
-## Filesystem-based routing / page component loading
+---
+
+## Filesystem-based routing / page component loading <a name="filesystem-based-routing"/>
 
 Filesystem-based routing can be convenient. WMR doesn't provide this out-of-the-box, but it's relatively easy to implement.
 
