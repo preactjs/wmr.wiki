@@ -109,6 +109,8 @@ console.log(files);  // ['home.js', 'about.js']
 
 Filesystem-based routing can be convenient. WMR doesn't provide this out-of-the-box, but it's relatively easy to implement.
 
+> 👉 **Try this** [filesystem-based routing example app](https://glitch.com/edit/#!/wmr-filesystem-routing?path=public%2Findex.js%3A12%3A0) on Glitch.
+
 The first step is to set up the `ls:` import prefix plugin from our [previous recipe](#importing-directories-of-files).
 
 With the plugin set up, we can "import" the list of the modules in a `pages/` directory. From there, we can generate a URL for each module using its filename:
