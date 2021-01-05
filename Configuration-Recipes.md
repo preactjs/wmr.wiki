@@ -32,7 +32,8 @@ export function build({ plugins }) {
 ## Importing directories of files
 
 The first step to import multiple files from a directory is to list that directory's contents.
-To do this in WMR, we will create a simple Rollup plugin that implements an `ls:` import prefix scheme:
+
+To do this in WMR, we can create a simple [Rollup plugin](https://rollupjs.org/guide/en/#plugins-overview) that implements an `ls:` import prefix scheme:
 
 ```js
 import { promises as fs } from 'fs';
@@ -43,7 +44,7 @@ import path from 'path';
  *  import pages from 'ls:./pages';
  *  console.log(pages); // ['a.md', 'b.md']
  */
-function lsPlugin({ cwd } = {}) {
+export default function lsPlugin({ cwd } = {}) {
   return {
     name: 'ls',
     async resolveId(id, importer) {
@@ -70,15 +71,11 @@ function lsPlugin({ cwd } = {}) {
     }
   };
 }
-
-export default async function (config) {
-  config.plugins.push(lsPlugin(config));
-}
 ```
 
 #### Using the plugin
 
-Then enable the plugin by importing or pasting it into your `wmr.config.js`:
+Then enable the plugin by importing _(or pasting!)_ it into your `wmr.config.js`:
 
 ```js
 // import the plugin function, or paste it (omitting the `export`):
