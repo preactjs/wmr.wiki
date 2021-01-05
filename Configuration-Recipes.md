@@ -27,26 +27,35 @@ To do this in WMR, we will create a simple Rollup plugin that implements an `ls:
 
 ```js
 import { promises as fs } from 'fs';
+import path from 'path';
+
 /**
  *  ls(1) plugin for Rollup / WMR
  *  import pages from 'ls:./pages';
  *  console.log(pages); // ['a.md', 'b.md']
  */
-export default function lsPlugin() {
+function lsPlugin({ cwd } = {}) {
   return {
     name: 'ls',
     async resolveId(id, importer) {
       if (!id.startsWith('ls:')) return;
-      const r = await this.resolve(id.slice(3), importer);
-      if (r) return 'ls:' + r.id;
+      // pass through other plugins to resolve (the \0 avoids them trying to read the dir as a file)
+      const r = await this.resolve(id.slice(3) + '\0', importer, { skipSelf: true });
+      // during development, this will generate URLs like "/@ls/pages":
+      if (r) return '\0ls:' + r.id.replace(/\0$/, '');
     },
     async load(id) {
-      if (!id.startsWith('ls:')) return;
-      this.addWatchFile(id = id.slice(3));
-      const files = (await fs.readdir(id)).filter(d => d[0]!='.');
+      if (!id.startsWith('\0ls:')) return;
+      id = path.resolve(cwd || '.', id.slice(4)); // strip prefix, convert to absolute path
+      this.addWatchFile(id);
+      const files = (await fs.readdir(id)).filter((d) => d[0] != '.');
       return `export default ${JSON.stringify(files)}`;
     }
-  }
+  };
+}
+
+export default async function (config) {
+  config.plugins.push(lsPlugin(config));
 }
 ```
 
@@ -58,7 +67,7 @@ import lsPlugin from './ls-plugin.js';
 
 export default function (config) {
   // inject the `ls:` plugin into WMR:
-  config.plugins.push(lsPlugin());
+  config.plugins.push(lsPlugin(config));
 }
 ```
 
@@ -95,34 +104,37 @@ files.map(name => {
 
   // the URL is the module's filename without an extension:
   const url = '/' + name.replace(/\.\w+$/, '');
+  // note: we could also remove `index` from the name to produce `/` from `index.js`
 });
-
 ```
 
 This gives us a list of "page" modules, each with a URL and a way to import it.
+
 The final step is to use the [lazy()](https://github.com/preactjs/wmr/tree/master/packages/preact-iso#lazyjs) function from `preact-iso` to generate route components for each module, which automatically import the render component modules the first time they're used:
 
 ```js
 import { hydrate, lazy, ErrorBoundary, Router } from 'preact-iso';
 import files from 'ls:./pages';
 
-// Generate route components for each "page" module:
-const routes = files.map(name => {
-  const Route = lazy(() => import(`./pages/${name}`));
-  const url = '/' + name.replace(/\.\w+$/, '');
-  return <Route path={url} />;
-});
+// Generate a Route component and URL for each "page" module:
+const routes = files.map(name => ({
+  Route: lazy(() => import(`./pages/${name}`)),
+  url: '/' + name.replace(/(index)?\.\w+$/, '')  // strip file extension and "index"
+}));
 
 // Our simple example application:
 const App = () => (
   <ErrorBoundary>
     <div id="app">
       <Router>
-        {routes}
+        {routes.map(({ Route, url }) =>
+          <Route path={url} />
+        )}
       </Router>
     </div>
   </ErrorBoundary>
 );
+
 hydrate(<App />);
 ```
 
