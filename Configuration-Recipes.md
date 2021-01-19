@@ -174,6 +174,7 @@ We'd like to make this simpler, or potentially handle Service Workers by default
 First, add a simple Workbox-based Service Worker to your app:
 
 ```js
+// public/sw.js
 import { pageCache, staticResourceCache } from 'workbox-recipes';
 pageCache();
 staticResourceCache();
@@ -190,6 +191,7 @@ navigator.serviceWorker.register(swURL);
 Finally, add this `swPlugin` plugin to your `wmr.config.js`:
 
 ```js
+// wmr.config.js
 import swPlugin from './sw-plugin.js';
 
 export default function (options) {
@@ -200,6 +202,7 @@ export default function (options) {
 Copy the plugin code below to a file `sw-plugin.js` in your repository root (next to the `wmr.config.js` file):
 
 ```js
+// sw-plugin.js
 import path from 'path';
 import { request } from 'http';
 
