@@ -171,6 +171,8 @@ export const prerender = async data => (await import('preact-iso/prerender')).de
 
 We'd like to make this simpler, or potentially handle Service Workers by default. For now though, here's how to add a Service Worker to your project that works in both development and production.
 
+> 👉 [**Try This**](https://wmr-sw-demo.glitch.me/) demo on Glitch.
+
 First, add a simple Workbox-based Service Worker to your app:
 
 ```js
