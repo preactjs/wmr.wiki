@@ -285,4 +285,4 @@ export default function swPlugin(options) {
 }
 ```
 
-Restart the development or production server and you should see your Service Worker functioning once the page loads.
+Restart the development or production server and you should see your Service Worker functioning once the page loads. For a full functioning PWA, make sure you add a web manifest file (manifest.json) and link to it. 
