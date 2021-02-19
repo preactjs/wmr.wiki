@@ -5,6 +5,7 @@ A collection of configuration "recipes" that might come in handy when building w
 * [Importing directories of files](#importing-directories-of-files)
 * [Filesystem-based routing / page component loading](#filesystem-based-routing)
 * [Service Worker](#service-worker)
+* [Web Worker](#web-worker)
 
 ---
 
@@ -286,3 +287,15 @@ export default function swPlugin(options) {
 ```
 
 Restart the development or production server and you should see your Service Worker functioning once the page loads. For a full functioning PWA, make sure you add a web manifest file (manifest.json) and link to it. 
+
+## Web worker
+
+`wmr` supports web-workers out of the box, to make this happen you have to add the following code:
+
+```js
+import url from 'bundle:./path/to/worker.js';
+
+const worker = new Worker(url, { type: 'module' });
+```
+
+In production this will rely on Module Workers, which aren't perfectly supported everywhere. To fix that you could use a [module workers polyfill](https://www.npmjs.com/package/module-workers-polyfill) (YMMV) or the [rollup-plugin-off-main-thread](https://github.com/surma/rollup-plugin-off-main-thread) plugin.
